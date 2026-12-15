@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090b12">
+    <meta name="description" content="Copy the signs. Awaken the storm.">
+    <title>Copy Ninja Mode — Awaken the storm</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="wordmark" href="#" aria-label="Copy Ninja home">
+          <span class="wordmark-mark" aria-hidden="true">C</span>
+          <span>COPY<span class="wordmark-light">NINJA</span></span>
+        </a>
+        <span class="topbar-note"><span class="status-dot"></span> COPY NINJA MODE</span>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="headline">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> THE ART OF COPYING</p>
+            <h1 id="headline">Copy Ninja<br><span>Mode.</span></h1>
+            <p class="intro">Watch closely. Learn the signs.<br> Then unleash your own technique.</p>
+          </div>
+
+          <div class="eye-stage" aria-label="Animated crimson eye with three rotating marks">
+            <div class="eye-aura" aria-hidden="true"></div>
+            <div class="eye-frame">
+              <canvas id="sharingan" aria-hidden="true"></canvas>
+            </div>
+            <span class="orbit-label orbit-label-top">OBSERVE</span>
+            <span class="orbit-label orbit-label-bottom">REPLICATE</span>
+            <span class="eye-crosshair eye-crosshair-left" aria-hidden="true"></span>
+            <span class="eye-crosshair eye-crosshair-right" aria-hidden="true"></span>
+          </div>
+
+          <div class="instruction">
+            <span class="instruction-icon" aria-hidden="true">↗</span>
+            <p><strong>Make your move</strong><br>Enter the hand signs in sequence to copy a technique.</p>
+          </div>
+        </section>
+
+        <section class="practice" aria-labelledby="practice-title">
+          <div class="practice-heading">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span> FIELD NOTES / 001</p>
+              <h2 id="practice-title">Copy the sequence</h2>
+            </div>
+            <span class="sequence-hint">3 SIGNS <span aria-hidden="true">·</span> 1 TECHNIQUE</span>
+          </div>
+
+          <div class="sequence" aria-label="Your selected hand signs" aria-live="polite">
+            <span class="sequence-slot" data-slot="0">01</span>
+            <span class="sequence-divider" aria-hidden="true">—</span>
+            <span class="sequence-slot" data-slot="1">02</span>
+            <span class="sequence-divider" aria-hidden="true">—</span>
+            <span class="sequence-slot" data-slot="2">03</span>
+          </div>
+
+          <div class="sign-buttons" role="group" aria-label="Choose a hand sign">
+            <button class="sign-button" type="button" data-sign="Ox">
+              <span class="sign-glyph" aria-hidden="true">丑</span>
+              <span>Ox</span>
+            </button>
+            <button class="sign-button" type="button" data-sign="Rabbit">
+              <span class="sign-glyph" aria-hidden="true">卯</span>
+              <span>Rabbit</span>
+            </button>
+            <button class="sign-button" type="button" data-sign="Monkey">
+              <span class="sign-glyph" aria-hidden="true">申</span>
+              <span>Monkey</span>
+            </button>
+            <button class="sign-button" type="button" data-sign="Dog">
+              <span class="sign-glyph" aria-hidden="true">戌</span>
+              <span>Dog</span>
+            </button>
+            <button class="sign-button" type="button" data-sign="Tiger">
+              <span class="sign-glyph" aria-hidden="true">寅</span>
+              <span>Tiger</span>
+            </button>
+          </div>
+
+          <div class="feedback" id="feedback" role="status" aria-live="polite">
+            <span class="feedback-mark" aria-hidden="true"></span>
+            <span id="feedback-message">Your chakra is steady. Choose your first sign.</span>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>STAY SHARP. STAY IN THE SHADOWS.</span>
+        <span class="footer-right">COPY NINJA <span aria-hidden="true">©</span> <span id="year"></span></span>
+      </footer>
+    </div>
+    <canvas id="leaves" aria-hidden="true"></canvas>
+    <canvas id="lightning" aria-hidden="true"></canvas>
+  </body>
+</html>
