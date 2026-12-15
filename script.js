@@ -16,7 +16,10 @@ let eyeDpr = 1;
 let leafDpr = 1;
 let lightningDpr = 1;
 let particles = [];
+let bolts = [];
+let effectStart = 0;
 let effectEnd = 0;
+let lastLightningFrame = 0;
 let audioContext;
 let leaves = [];
 
@@ -160,19 +163,35 @@ function createLightning() {
   const bounds = eyeCanvas.getBoundingClientRect();
   const centerX = bounds.left + bounds.width / 2;
   const centerY = bounds.top + bounds.height / 2;
-  particles = Array.from({ length: 190 }, () => {
+  const createParticle = () => {
     const angle = Math.random() * Math.PI * 2;
-    const speed = 5 + Math.random() * 18;
+    const speed = 1.5 + Math.random() * 5;
     return {
       x: centerX + (Math.random() - .5) * 90,
       y: centerY + (Math.random() - .5) * 90,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
-      life: 300 + Math.random() * 850,
+      life: 450 + Math.random() * 450,
       size: .8 + Math.random() * 3.2,
     };
+  };
+  particles = Array.from({ length: 170 }, createParticle);
+  bolts = Array.from({ length: 12 }, () => {
+    const angle = Math.random() * Math.PI * 2;
+    const length = 120 + Math.random() * 170;
+    const segments = Array.from({ length: 8 }, (_, index) => {
+      const progress = (index + 1) / 8;
+      const jitter = index === 7 ? 0 : (Math.random() - .5) * 48;
+      return {
+        x: Math.cos(angle) * length * progress + Math.cos(angle + Math.PI / 2) * jitter,
+        y: Math.sin(angle) * length * progress + Math.sin(angle + Math.PI / 2) * jitter,
+      };
+    });
+    return { angle, length, segments };
   });
-  effectEnd = performance.now() + 1800;
+  effectStart = performance.now();
+  effectEnd = effectStart + 1800;
+  lastLightningFrame = effectStart;
 }
 
 function createLeaves() {
@@ -229,8 +248,9 @@ function drawLightning(time) {
   const bounds = eyeCanvas.getBoundingClientRect();
   const centerX = bounds.left + bounds.width / 2;
   const centerY = bounds.top + bounds.height / 2;
-  const progress = Math.max(0, (effectEnd - time) / 1800);
-  const fade = Math.min(1, progress * 2.8);
+  const fade = Math.min(1, Math.max(0, (effectEnd - time) / 450));
+  const delta = Math.min(50, Math.max(0, time - lastLightningFrame));
+  lastLightningFrame = time;
   context.save();
   context.globalCompositeOperation = "lighter";
 
@@ -241,20 +261,14 @@ function drawLightning(time) {
   context.fillStyle = flash;
   context.fillRect(centerX - 260, centerY - 260, 520, 520);
 
-  for (let bolt = 0; bolt < 9; bolt++) {
-    const angle = (bolt / 9) * Math.PI * 2 + time * .001;
-    const length = 100 + Math.random() * 170;
-    let x = centerX + Math.cos(angle) * 55;
-    let y = centerY + Math.sin(angle) * 55;
-    const endX = centerX + Math.cos(angle) * length;
-    const endY = centerY + Math.sin(angle) * length;
+  for (const bolt of bolts) {
+    let x = centerX + Math.cos(bolt.angle) * 55;
+    let y = centerY + Math.sin(bolt.angle) * 55;
     context.beginPath();
     context.moveTo(x, y);
-    for (let segment = 1; segment <= 7; segment++) {
-      const progress = segment / 7;
-      const jitter = segment === 7 ? 0 : (Math.random() - .5) * 42;
-      x = centerX + (endX - centerX) * progress + Math.cos(angle + Math.PI / 2) * jitter;
-      y = centerY + (endY - centerY) * progress + Math.sin(angle + Math.PI / 2) * jitter;
+    for (const segment of bolt.segments) {
+      x = centerX + segment.x;
+      y = centerY + segment.y;
       context.lineTo(x, y);
     }
     context.strokeStyle = `rgba(77, 194, 255, ${fade * .76})`;
@@ -268,13 +282,28 @@ function drawLightning(time) {
     context.stroke();
   }
 
+  if (time < effectEnd - 450 && particles.length < 190) {
+    const spawnCount = Math.min(8, 190 - particles.length);
+    for (let i = 0; i < spawnCount; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 1.5 + Math.random() * 5;
+      particles.push({
+        x: centerX + (Math.random() - .5) * 80,
+        y: centerY + (Math.random() - .5) * 80,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 450 + Math.random() * 450,
+        size: .8 + Math.random() * 3.2,
+      });
+    }
+  }
   particles = particles.filter((particle) => particle.life > 0);
   for (const particle of particles) {
-    particle.x += particle.vx * .12;
-    particle.y += particle.vy * .12;
-    particle.life -= 12;
-    const nextX = particle.x + particle.vx * (.8 + Math.random() * 1.8);
-    const nextY = particle.y + particle.vy * (.8 + Math.random() * 1.8);
+    particle.x += particle.vx * delta * .06;
+    particle.y += particle.vy * delta * .06;
+    particle.life -= delta;
+    const nextX = particle.x + particle.vx * 9;
+    const nextY = particle.y + particle.vy * 9;
     context.beginPath();
     context.moveTo(particle.x, particle.y);
     const kink = Math.random() * 9 - 4.5;
@@ -347,7 +376,7 @@ function triggerChidori() {
   document.body.classList.remove("chidori");
   void document.body.offsetWidth;
   document.body.classList.add("chidori");
-  window.setTimeout(() => document.body.classList.remove("chidori"), 760);
+  window.setTimeout(() => document.body.classList.remove("chidori"), 1800);
 }
 
 window.addEventListener("pointermove", (event) => {
